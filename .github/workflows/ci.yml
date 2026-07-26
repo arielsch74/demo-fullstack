@@ -24,3 +24,13 @@ jobs:
 
       - name: Build
         run: dotnet build ./backend/Backend.sln --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test ./backend/Backend.sln --configuration Release --no-build --logger "trx;LogFileName=test-results.trx"
+
+      - name: Publicar resultados de tests
+        uses: actions/upload-artifact@v6
+        if: always()          # el reporte se sube AUNQUE los tests fallen
+        with:
+          name: test-results
+          path: ./backend/**/TestResults/*.trx
