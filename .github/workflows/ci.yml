@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-backend:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Restore
+        run: dotnet restore ./backend/Backend.sln
+
+      - name: Build
+        run: dotnet build ./backend/Backend.sln --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test ./backend/Backend.sln --configuration Release --no-build --logger "trx;LogFileName=test-results.trx"
+
+      - name: Publicar resultados de tests
+        uses: actions/upload-artifact@v6
+        if: always()          # el reporte se sube AUNQUE los tests fallen
+        with:
+          name: test-results
+          path: ./backend/**/TestResults/*.trx
+
+  build-frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: "npm"                      # cache de dependencias npm (~/.npm)
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install
+        run: npm ci
+        working-directory: ./frontend
+
+      - name: Test
+        run: npm test -- --run
+        working-directory: ./frontend
+
+      - name: Build
+        run: npm run build
+        working-directory: ./frontend
+
+      - name: Publicar build
+        uses: actions/upload-artifact@v6
+        with:
+          name: frontend-dist
+          path: frontend/dist

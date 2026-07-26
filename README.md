@@ -1,5 +1,7 @@
 # demo-fullstack
 
+![CI](https://github.com/arielsch74/demo-fullstack/actions/workflows/ci.yml/badge.svg)
+
 Sample full-stack de la cátedra **Ingeniería del Software 3 — UCC**. Es la app de referencia que se usa en las demos en vivo de las clases: chica a propósito, con la misma estructura que las guías de TP asumen para tu app del semestre.
 
 **Stack**: backend **.NET 8** (minimal API) · frontend **React + Vite** · base de datos **PostgreSQL**.
@@ -60,3 +62,17 @@ cd backend && dotnet test Backend.sln
 # Frontend: 4 unit tests vitest sobre lógica pura (sin DOM)
 cd frontend && npm test -- --run
 ```
+
+## CI
+
+`.github/workflows/ci.yml`: en cada PR y push a `main` corren **dos jobs en paralelo** — backend (restore → build → test, con el reporte `.trx` como artefacto, subido aunque los tests fallen) y frontend (`npm ci` con cache de dependencias → test → build, con `dist/` como artefacto). El badge de arriba muestra el estado del último build de `main`.
+
+## Ramas de demo (uso interno de la cátedra)
+
+| Rama | Estado del repo | La usa |
+|---|---|---|
+| `demo-c2-inicio` | La app **sin nada de Docker** | Demo de la Clase 2 (dockerización en vivo) |
+| `demo-c4-inicio` | Con Docker, **sin workflow de CI** | Demo de la Clase 4 (CI en vivo) |
+| `demo-c4-paso1..3` | Workflow construido incrementalmente | Corridas pre-calentadas de la demo C4 (PRs abiertos contra `demo-c4-inicio`) |
+
+> Nota: en las ramas `demo-c4-paso*` el trigger `pull_request` va **sin filtro de base** para que las corridas se disparen en PRs contra `demo-c4-inicio` (el YAML que enseña la guía filtra a `main`).
