@@ -1,6 +1,6 @@
 # demo-fullstack
 
-![CI](https://github.com/arielsch74/demo-fullstack/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/ingsoft3ucc/demo-fullstack/actions/workflows/ci.yml/badge.svg)
 
 Sample full-stack de la cátedra **Ingeniería del Software 3 — UCC**. Es la app de referencia que se usa en las demos en vivo de las clases: chica a propósito, con la misma estructura que las guías de TP asumen para tu app del semestre.
 
