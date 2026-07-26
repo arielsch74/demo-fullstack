@@ -1,0 +1,36 @@
+name: CI
+
+# Pre-armado demo C4: pull_request sin filtro de base para que las corridas
+# se disparen en PRs contra demo-c4-inicio (la guía enseña branches: [main]).
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-backend:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Restore
+        run: dotnet restore ./backend/Backend.sln
+
+      - name: Build
+        run: dotnet build ./backend/Backend.sln --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test ./backend/Backend.sln --configuration Release --no-build --logger "trx;LogFileName=test-results.trx"
+
+      - name: Publicar resultados de tests
+        uses: actions/upload-artifact@v6
+        if: always()          # el reporte se sube AUNQUE los tests fallen
+        with:
+          name: test-results
+          path: ./backend/**/TestResults/*.trx
