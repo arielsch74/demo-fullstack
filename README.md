@@ -19,11 +19,24 @@ Además: `GET /health` para chequeos de disponibilidad.
 ## Estructura
 
 ```
-├── backend/    # Solución .NET: DemoApi (API) + DemoApi.Tests (xUnit)
-└── frontend/   # SPA React con Vite (tests con vitest)
+├── backend/            # Solución .NET: DemoApi (API) + DemoApi.Tests (xUnit) + Dockerfile
+├── frontend/           # SPA React con Vite (tests con vitest) + Dockerfile + nginx.conf
+└── docker-compose.yml  # Sistema completo: db + backend + frontend
 ```
 
-## Correr en local
+## Correr con Docker (recomendado)
+
+```bash
+cp .env.example .env    # password local de la BD (git ignora .env)
+docker compose up -d --build
+```
+
+- Frontend: <http://localhost:3000> (nginx proxea `/api` al backend por la red interna)
+- API: <http://localhost:8080/api/tareas> · Health: <http://localhost:8080/health>
+- Los datos persisten en el volumen `db_data` (sobreviven a `docker compose down`; se borran con `down -v`)
+- La BD arranca con `healthcheck` y el backend espera `service_healthy` (listo ≠ arrancado)
+
+## Correr en local (sin Docker)
 
 Necesitás un **PostgreSQL local** escuchando en `localhost:5432` con una database `app` (usuario `postgres` / password `postgres` — o ajustá `backend/DemoApi/appsettings.json`).
 
