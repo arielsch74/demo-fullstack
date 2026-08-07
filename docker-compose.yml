@@ -16,7 +16,9 @@ services:
     environment:
       ConnectionStrings__Default: "Host=db;Database=app;Username=postgres;Password=${DB_PASSWORD}"
     ports:
-      - "8080:8080"                    # publicado: el browser (host) le pega acá
+      - "8080:8080"                    # publicado para vos: curl, Postman, depurar.
+                                       # El browser NO entra por acá: entra por el 3000
+                                       # y nginx reenvía /api por la red interna.
     depends_on:
       db:
         condition: service_healthy     # espera a que la BD esté LISTA, no solo iniciada
